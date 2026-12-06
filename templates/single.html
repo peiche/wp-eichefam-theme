@@ -1,0 +1,47 @@
+<!-- wp:template-part {"slug":"header","tagName":"header"} /-->
+
+<!-- wp:group {"tagName":"main","layout":{"type":"constrained"}} -->
+<main class="wp-block-group">
+<!-- wp:shortcode -->
+[eichefam_breadcrumbs]
+<!-- /wp:shortcode -->
+
+<!-- wp:post-title {"level":1} /-->
+
+<!-- wp:group {"layout":{"type":"flex","flexWrap":"wrap"}} -->
+<div class="wp-block-group">
+<!-- wp:paragraph -->
+<p>By Paul Eiche ·</p>
+<!-- /wp:paragraph -->
+<!-- wp:post-date /-->
+</div>
+<!-- /wp:group -->
+
+<!-- wp:shortcode -->
+[reading_time]
+<!-- /wp:shortcode -->
+
+<!-- wp:post-featured-image /-->
+
+<!-- wp:post-content /-->
+
+<!-- wp:group {"layout":{"type":"constrained"}} -->
+<div class="wp-block-group">
+<!-- wp:heading {"level":2} -->
+<h2 class="wp-block-heading">Tags</h2>
+<!-- /wp:heading -->
+
+<!-- wp:post-terms {"term":"post_tag"} /-->
+</div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"eiche-nextprev","layout":{"type":"grid","columnCount":2}} -->
+<div class="wp-block-group eiche-nextprev">
+<!-- wp:post-navigation-link {"type":"previous","label":"Newer post","showTitle":true} /-->
+<!-- wp:post-navigation-link {"type":"next","label":"Older post","showTitle":true} /-->
+</div>
+<!-- /wp:group -->
+</main>
+<!-- /wp:group -->
+
+<!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->

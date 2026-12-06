@@ -1,0 +1,118 @@
+/*
+Theme Name: Eiche Fam
+Theme URI: https://eichefam.net/
+Author: Paul Eiche
+Author URI: https://eichefam.net/
+Description: A modern WordPress block theme for eichefam.net — the Eiche family blog. Oak style variation by default, with Midnight and High Contrast variations. Built from the approved mockups: timeline for Namine's Story, diamond photo collage on the homepage only, dynamic top-five categories, and accessible breadcrumbs, pagination, and focus styles.
+Version: 0.1.0
+Requires at least: 6.9
+Tested up to: 6.9
+Requires PHP: 8.0
+License: GNU General Public License v2 or later
+License URI: http://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: wp-eichefam-theme
+Tags: blog, accessibility-ready, custom-colors, custom-menu, featured-images, full-site-editing, translation-ready
+*/
+
+/*
+ * Eiche Fam — theme stylesheet.
+ * Most styling lives in theme.json and styles/*.json. This file carries
+ * only the rules that theme.json cannot express cleanly: masthead brand
+ * alignment, breadcrumb / footer link weight, link underlines, and the
+ * dual-ring focus indicator. All icons are square (24x24 masthead mark).
+ */
+
+/* Masthead brand: line-height 1.1 so flex centring aligns on the glyphs,
+ * plus a -1px optical lift for the bottom-heavy Nucleo acorn. */
+.wp-block-template-part .eiche-brand,
+.eiche-brand {
+	line-height: 1.1;
+}
+
+.eiche-brand svg {
+	flex: 0 0 auto;
+	width: 24px;
+	height: 24px;
+	transform: translateY(-1px);
+}
+
+/* Breadcrumbs: links regular weight, underlined, full-strength ink.
+ * The current page is plain text, never a link (see functions.php). */
+.eiche-breadcrumbs {
+	font-size: 0.95rem;
+}
+
+.eiche-breadcrumbs a {
+	font-weight: 400;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.eiche-breadcrumbs [aria-current="page"] {
+	font-weight: 400;
+	color: inherit;
+	opacity: 1;
+}
+
+/* Footer links: regular weight, underlined (not bold). */
+.eiche-footer a {
+	font-weight: 400;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+/* Post-title links: underlined at rest, not colour-only. */
+.eiche-post-title a,
+.wp-block-post-title a,
+.wp-block-query .wp-block-post-title a {
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	text-decoration-thickness: 1px;
+}
+
+.eiche-post-title a:hover,
+.wp-block-post-title a:hover {
+	text-decoration-thickness: 2px;
+}
+
+/* Selected filter / current pagination page: NOT underlined.
+ * State is shown by dark fill + checkmark (filters) or dark fill +
+ * aria-current (pagination) — see functions.php / filter script. */
+.eiche-filter[aria-pressed="true"],
+.eiche-pager .current {
+	text-decoration: none;
+}
+
+/* Archive listings: title, date, excerpt only. Thumbnails top-aligned. */
+.eiche-archive-row {
+	align-items: flex-start;
+}
+
+.eiche-archive-row .wp-block-post-featured-image {
+	align-self: flex-start;
+}
+
+/* Dual-ring focus indicator: dark/bright ring + white separator,
+ * yellow on dark heroes. Must clear 3:1 on every background. */
+:focus-visible {
+	outline: 3px solid var(--wp--preset--color--oak, #1e4d38);
+	outline-offset: 2px;
+	box-shadow: 0 0 0 5px #ffffff, 0 0 0 8px var(--wp--preset--color--oak, #1e4d38);
+}
+
+.eiche-hero :focus-visible {
+	outline-color: #ffd500;
+	box-shadow: 0 0 0 5px #1e4d38, 0 0 0 8px #ffd500;
+}
+
+/* Single-post prev/next: stack full-width on mobile. */
+@media (max-width: 560px) {
+	.eiche-nextprev {
+		grid-template-columns: 1fr;
+	}
+
+	.eiche-nextprev a {
+		display: block;
+		width: 100%;
+	}
+}
