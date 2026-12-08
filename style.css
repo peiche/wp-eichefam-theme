@@ -22,11 +22,29 @@ Tags: blog, accessibility-ready, custom-colors, custom-menu, featured-images, fu
  * dual-ring focus indicator. All icons are square (24x24 masthead mark).
  */
 
-/* Masthead brand: line-height 1.1 so flex centring aligns on the glyphs,
- * plus a -1px optical lift for the bottom-heavy Nucleo acorn. */
+/* Masthead brand: a flex container so the acorn icon and the site
+ * name are vertically centred on each other (line-height 1.1 so flex
+ * centring aligns on the glyphs, plus a -1px optical lift for the
+ * bottom-heavy Nucleo acorn). The site name is NOT underlined at
+ * rest — it is a navigation landmark link, not running text — and
+ * underlines on hover/focus only. */
 .wp-block-template-part .eiche-brand,
 .eiche-brand {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	font-family: var(--wp--preset--font-family--newsreader);
+	font-weight: 800;
+	font-size: 1.28rem;
 	line-height: 1.1;
+	color: var(--wp--preset--color--ink);
+	text-decoration: none;
+}
+
+.eiche-brand:hover,
+.eiche-brand:focus-visible {
+	text-decoration: underline;
+	text-underline-offset: 3px;
 }
 
 .eiche-brand svg {
@@ -54,8 +72,25 @@ Tags: blog, accessibility-ready, custom-colors, custom-menu, featured-images, fu
 	opacity: 1;
 }
 
-/* Footer links: regular weight, underlined (not bold). */
-.eiche-footer a {
+/* Footer links: navigation links are NOT underlined at rest —
+ * links inside a navigation landmark are identifiable as links by
+ * their nav context, spacing, and hover/focus underline, so WCAG
+ * does not require a rest underline there. They underline on
+ * hover/focus only (focus ring still applies). The email link in the
+ * footer paragraph is running text, so it KEEPS its underline at
+ * rest — a link in a sentence needs a non-colour cue. */
+.eiche-footer .wp-block-navigation a {
+	font-weight: 400;
+	text-decoration: none;
+}
+
+.eiche-footer .wp-block-navigation a:hover,
+.eiche-footer .wp-block-navigation a:focus-visible {
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.eiche-footer p a {
 	font-weight: 400;
 	text-decoration: underline;
 	text-underline-offset: 3px;
@@ -136,6 +171,23 @@ Tags: blog, accessibility-ready, custom-colors, custom-menu, featured-images, fu
 	width: 118px;
 	height: 74px;
 	margin: 0;
+	/* Explicit column: when a post has no featured image the block
+	 * renders nothing, and without this the text group and date would
+	 * shift left into the empty thumbnail column. Pinning each item
+	 * to its column keeps the row identical for image and no-image
+	 * posts — the thumbnail column simply stays empty. */
+	grid-column: 1;
+	grid-row: 1;
+}
+
+.eiche-archive .eiche-archive-row .eiche-archive-text {
+	grid-column: 2;
+	grid-row: 1;
+}
+
+.eiche-archive .eiche-archive-row .eiche-archive-date {
+	grid-column: 3;
+	grid-row: 1;
 }
 
 .eiche-archive .eiche-archive-row .eiche-archive-thumb a {
@@ -222,8 +274,14 @@ Tags: blog, accessibility-ready, custom-colors, custom-menu, featured-images, fu
 		height: 74px;
 	}
 
+	.eiche-archive .eiche-archive-row .eiche-archive-text {
+		grid-column: 2;
+		grid-row: 1;
+	}
+
 	.eiche-archive .eiche-archive-row .eiche-archive-date {
 		grid-column: 2;
+		grid-row: 2;
 		display: block;
 	}
 }

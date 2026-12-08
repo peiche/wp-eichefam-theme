@@ -44,17 +44,17 @@
 				});
 				const excerpt = post.excerpt && post.excerpt.rendered ? post.excerpt.rendered : '';
 				return (
-					'<article class="eiche-archive-row"><h3 class="eiche-post-title"><a href="' +
+					'<article class="eiche-archive-row"><div class="eiche-archive-text"><h3 class="eiche-post-title"><a href="' +
 					post.link +
 					'">' +
 					post.title.rendered +
-					'</a></h3><time datetime="' +
+					'</a></h3><div>' +
+					excerpt +
+					'</div></div><time class="eiche-archive-date" datetime="' +
 					post.date +
 					'">' +
 					date +
-					'</time><div>' +
-					excerpt +
-					'</div></article>'
+					'</time></article>'
 				);
 			})
 			.join('');

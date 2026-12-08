@@ -6,6 +6,7 @@
  * theme.json, templates/, parts/ and patterns/. This file provides:
  *  - theme supports and enqueues (fonts, stylesheet, filter script)
  *  - reading time (~200 words per minute, no plugin)
+ *  - masthead brand shortcode [eichefam_brand] (dynamic site name)
  *  - breadcrumbs shortcode [eichefam_breadcrumbs]
  *  - dynamic top-five categories shortcode [eichefam_top_categories]
  *  - top-five tags filter shortcode [eichefam_top_tags]
@@ -96,6 +97,22 @@ add_shortcode(
 		return esc_html( eichefam_reading_time() );
 	}
 );
+
+/**
+ * Masthead brand: Nucleo acorn icon + the actual site name from
+ * Settings > General — never hard-coded. One home link, icon and
+ * name vertically centred by .eiche-brand (flex) in style.css.
+ * The accessible name is the site name itself, so no aria-label.
+ *
+ * Usage: [eichefam_brand]
+ *
+ * @return string
+ */
+function eichefam_brand() {
+	$svg = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><g stroke-linecap="round" stroke-linejoin="round"><path d="M18,12v5c0,3.314-5,6-6,6s-6-2.686-6-6V12" fill="none" stroke="currentColor" stroke-width="2"></path><path d="M12,4h0a8,8,0,0,1,8,8v0a0,0,0,0,1,0,0H4a0,0,0,0,1,0,0v0A8,8,0,0,1,12,4Z" fill="none" stroke="currentColor" stroke-width="2"></path><line x1="12" y1="1" x2="12" y2="4" fill="none" stroke="currentColor" stroke-width="2"></line></g></svg>';
+	return '<a class="eiche-brand" href="' . esc_url( home_url( '/' ) ) . '">' . $svg . '<span>' . esc_html( get_bloginfo( 'name' ) ) . '</span></a>';
+}
+add_shortcode( 'eichefam_brand', 'eichefam_brand' );
 
 /**
  * Breadcrumbs.
