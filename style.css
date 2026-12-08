@@ -83,13 +83,107 @@ Tags: blog, accessibility-ready, custom-colors, custom-menu, featured-images, fu
 	text-decoration: none;
 }
 
-/* Archive listings: title, date, excerpt only. Thumbnails top-aligned. */
+/* Archive listings: title, date, excerpt only. Thumbnails top-aligned.
+ * (Applies to every listing that uses .eiche-archive-row — archive,
+ * index, search, and Home "Recent posts" all keep the stacked form
+ * unless scoped otherwise below.) */
 .eiche-archive-row {
 	align-items: flex-start;
 }
 
 .eiche-archive-row .wp-block-post-featured-image {
 	align-self: flex-start;
+}
+
+/* Archive container: 1020px wide (mockup .mk-inner, padding 0 26px),
+ * NOT the 720px reading column. The 720px contentSize in theme.json
+ * stays for single posts and other reading text. The archive pagehead
+ * (breadcrumbs, title, filter pills) stays at 720px, left-aligned;
+ * only the Query Loop list below it widens to 1020px. */
+.eiche-archive {
+	max-width: 1020px;
+	margin-left: auto;
+	margin-right: auto;
+	padding-left: 26px;
+	padding-right: 26px;
+	box-sizing: border-box;
+}
+
+.eiche-archive-head.is-layout-constrained > * {
+	margin-left: 0 !important;
+	margin-right: auto !important;
+}
+
+.eiche-archive .wp-block-query.is-layout-constrained > * {
+	max-width: 1020px;
+}
+
+/* Category/Tag archive rows (mockup .mk-row): a horizontal grid —
+ * 118px thumbnail left, title-over-excerpt centre, short date right.
+ * Rows stack vertically, separated by a bottom border. Scoped to
+ * .eiche-archive so Home "Recent posts" and other listings are
+ * untouched. */
+.eiche-archive .eiche-archive-row {
+	display: grid;
+	grid-template-columns: 118px 1fr auto;
+	gap: 18px;
+	align-items: start;
+	padding: 16px 0;
+	border-bottom: 1px solid rgb(70 88 75 / 0.25);
+}
+
+.eiche-archive .eiche-archive-row .eiche-archive-thumb {
+	width: 118px;
+	height: 74px;
+	margin: 0;
+}
+
+.eiche-archive .eiche-archive-row .eiche-archive-thumb a {
+	display: block;
+}
+
+.eiche-archive .eiche-archive-row .eiche-archive-thumb img {
+	width: 118px;
+	height: 74px;
+	object-fit: cover;
+	border-radius: 10px;
+}
+
+.eiche-archive .eiche-archive-text {
+	min-width: 0;
+}
+
+.eiche-archive .eiche-archive-text > * {
+	margin-block: 0;
+}
+
+.eiche-archive .eiche-archive-text > * + * {
+	margin-block-start: 0.25rem;
+}
+
+.eiche-archive .eiche-archive-row .eiche-post-title {
+	font-size: 1.13rem;
+	margin: 0;
+}
+
+.eiche-archive .eiche-archive-row .wp-block-post-excerpt {
+	font-size: 0.89rem;
+	color: var(--wp--preset--color--muted);
+}
+
+.eiche-archive .eiche-archive-row .wp-block-post-excerpt p {
+	margin: 0;
+}
+
+.eiche-archive .eiche-archive-row .eiche-archive-date {
+	font-size: 0.82rem;
+	color: var(--wp--preset--color--muted);
+	white-space: nowrap;
+	margin: 0;
+}
+
+.eiche-archive .wp-block-post-template > li + li {
+	margin-block-start: 0;
 }
 
 /* Dual-ring focus indicator: dark/bright ring + white separator,
@@ -114,5 +208,22 @@ Tags: blog, accessibility-ready, custom-colors, custom-menu, featured-images, fu
 	.eiche-nextprev a {
 		display: block;
 		width: 100%;
+	}
+
+	/* Archive rows on phones (mockup): 84px thumbnail, and the date
+	 * drops to its own line under the excerpt, in the text column. */
+	.eiche-archive .eiche-archive-row {
+		grid-template-columns: 84px 1fr;
+	}
+
+	.eiche-archive .eiche-archive-row .eiche-archive-thumb,
+	.eiche-archive .eiche-archive-row .eiche-archive-thumb img {
+		width: 84px;
+		height: 74px;
+	}
+
+	.eiche-archive .eiche-archive-row .eiche-archive-date {
+		grid-column: 2;
+		display: block;
 	}
 }
