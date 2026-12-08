@@ -3,7 +3,7 @@ Theme Name: Eiche Fam
 Theme URI: https://eichefam.net/
 Author: Paul Eiche
 Author URI: https://eichefam.net/
-Description: A modern WordPress block theme for eichefam.net — the Eiche family blog. Oak style variation by default, with Midnight and High Contrast variations. Built from the approved mockups: timeline for Namine's Story, diamond photo collage on the homepage only, dynamic top-five categories, and accessible breadcrumbs, pagination, and focus styles.
+Description: A modern WordPress block theme for eichefam.net — the Eiche family blog. Oak style variation by default, with Midnight and High Contrast variations. Built on the Block Theme Generator "Basic" base, from the approved mockups: timeline for Namine's Story, diamond photo collage on the homepage only, dynamic top-five categories, and accessible breadcrumbs, pagination, and focus styles.
 Version: 0.1.0
 Requires at least: 6.9
 Tested up to: 6.9
@@ -18,9 +18,27 @@ Tags: blog, accessibility-ready, custom-colors, custom-menu, featured-images, fu
  * Eiche Fam — theme stylesheet.
  * Most styling lives in theme.json and styles/*.json. This file carries
  * only the rules that theme.json cannot express cleanly: masthead brand
- * alignment, breadcrumb / footer link weight, link underlines, and the
- * dual-ring focus indicator. All icons are square (24x24 masthead mark).
+ * alignment, header/footer navigation, breadcrumb / footer link weight,
+ * link underlines, archive rows, filter pills, and the dual-ring focus
+ * indicator. Straight CSS, no preprocessor, no build step.
+ * All icons are square (24x24 masthead mark).
  */
+
+/* Front-end only: smooth scrolling, honouring reduced motion. */
+html {
+	scroll-behavior: smooth;
+}
+
+@media screen and (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+}
+
+body {
+	-moz-osx-font-smoothing: grayscale;
+	-webkit-font-smoothing: antialiased;
+}
 
 /* Masthead brand: a flex container so the acorn icon and the site
  * name are vertically centred on each other (line-height 1.1 so flex
@@ -52,6 +70,23 @@ Tags: blog, accessibility-ready, custom-colors, custom-menu, featured-images, fu
 	width: 24px;
 	height: 24px;
 	transform: translateY(-1px);
+}
+
+/* Header navigation: links are not underlined at rest (navigation
+ * landmark, same reasoning as the footer nav below); they underline
+ * on hover/focus only. */
+.site-header .wp-block-navigation a,
+.wp-block-template-part .wp-block-navigation a {
+	font-weight: 400;
+	text-decoration: none;
+}
+
+.site-header .wp-block-navigation a:hover,
+.site-header .wp-block-navigation a:focus-visible,
+.wp-block-template-part .wp-block-navigation a:hover,
+.wp-block-template-part .wp-block-navigation a:focus-visible {
+	text-decoration: underline;
+	text-underline-offset: 3px;
 }
 
 /* Breadcrumbs: links regular weight, underlined, full-strength ink.
@@ -110,6 +145,68 @@ Tags: blog, accessibility-ready, custom-colors, custom-menu, featured-images, fu
 	text-decoration-thickness: 2px;
 }
 
+/* Top-five categories list (homepage / About): plain stacked list,
+ * no bullets; the top category's count is small and muted. */
+.eiche-top-categories {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.eiche-top-categories li + li {
+	margin-block-start: 0.5rem;
+}
+
+.eiche-top-categories a {
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.eiche-top-categories small {
+	color: var(--wp--preset--color--muted);
+}
+
+/* Category filter pills (category archives only). Unstyled native
+ * buttons were a bug in the earlier scaffold — these are real pills:
+ * bordered, rounded, paper background; the selected pill is dark
+ * fill + checkmark (added by the script), NOT an underline. */
+.eiche-filter {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin-block: 1rem;
+}
+
+.eiche-filter-pill {
+	display: inline-block;
+	padding: 0.35rem 0.9rem;
+	border: 1px solid var(--wp--preset--color--oak);
+	border-radius: 999px;
+	background: var(--wp--preset--color--paper);
+	color: var(--wp--preset--color--ink);
+	font-size: 0.9rem;
+	line-height: 1.4;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.eiche-filter-pill:hover,
+.eiche-filter-pill:focus-visible {
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.eiche-filter-pill[aria-pressed="true"] {
+	background: var(--wp--preset--color--oak);
+	color: var(--wp--preset--color--white);
+	text-decoration: none;
+}
+
+.eiche-filter-note {
+	font-size: 0.9rem;
+	color: var(--wp--preset--color--muted);
+}
+
 /* Selected filter / current pagination page: NOT underlined.
  * State is shown by dark fill + checkmark (filters) or dark fill +
  * aria-current (pagination) — see functions.php / filter script. */
@@ -118,15 +215,11 @@ Tags: blog, accessibility-ready, custom-colors, custom-menu, featured-images, fu
 	text-decoration: none;
 }
 
-/* Archive listings: title, date, excerpt only. Thumbnails top-aligned.
- * (Applies to every listing that uses .eiche-archive-row — archive,
- * index, search, and Home "Recent posts" all keep the stacked form
- * unless scoped otherwise below.) */
-.eiche-archive-row {
-	align-items: flex-start;
-}
-
-.eiche-archive-row .wp-block-post-featured-image {
+/* Stacked post listings (Home "Recent posts", blog index, search):
+ * thumbnail on top, then title, date, excerpt. This is NOT the
+ * archive row layout — archive rows are scoped to .eiche-archive
+ * below and must not be confused with these. */
+.eiche-listing .wp-block-post-featured-image {
 	align-self: flex-start;
 }
 

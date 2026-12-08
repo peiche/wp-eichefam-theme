@@ -1,27 +1,39 @@
 /**
- * Category Archive live filter.
+ * Category Archive live filter — plain vanilla JavaScript.
  *
- * Interactivity API store "eichefam/filter". Pills in
- * [eichefam_top_tags] update the Query Loop in place: the script fetches
- * the current category's posts filtered by the selected tag from the
- * WordPress REST API and re-renders the results list (title, date,
- * excerpt only). Without JavaScript, pills fall back to the tag archive.
+ * Pills in [eichefam_top_tags] are real links to the tag archives, so
+ * without JavaScript they still work as plain navigation. With
+ * JavaScript, this script intercepts the click and updates the Query
+ * Loop in place: it fetches the current category's posts filtered by
+ * the selected tag from the WordPress REST API and re-renders the
+ * results list (title, date, excerpt only).
+ *
+ * Deliberately NO Interactivity API dependency: an earlier version
+ * depended on 'wp-interactivity', which WordPress does not register
+ * on the front end by default, and every category archive showed a
+ * PHP notice ("enqueued with dependencies that are not registered:
+ * wp-interactivity"). This script has no dependencies at all.
+ *
  * Selected state is dark fill + checkmark, NOT an underline.
+ * Rows are rendered with the same pinned grid columns as the
+ * server-rendered archive rows (.eiche-archive-text col 2,
+ * .eiche-archive-date col 3), so filtered results look identical —
+ * and posts without a featured image simply leave column 1 empty.
  */
 (function () {
-	const root = document.querySelector('[data-wp-interactive="eichefam/filter"]');
+	var root = document.querySelector('.eiche-filter');
 	if (!root) {
 		return;
 	}
-	const results = document.getElementById('eichefam-filter-results');
-	const categoryId = root.getAttribute('data-category-id') || '';
-	const pills = Array.from(root.querySelectorAll('[data-tag]'));
+	var results = document.getElementById('eichefam-filter-results');
+	var categoryId = root.getAttribute('data-category-id') || '';
+	var pills = Array.prototype.slice.call(root.querySelectorAll('[data-tag]'));
 
 	function setPressed(active) {
 		pills.forEach(function (pill) {
-			const isActive = pill === active;
+			var isActive = pill === active;
 			pill.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-			const label = pill.getAttribute('data-label') || pill.textContent.replace(/^✓\s*/, '');
+			var label = pill.getAttribute('data-label') || pill.textContent.replace(/^✓\s*/, '');
 			pill.setAttribute('data-label', label);
 			pill.textContent = isActive ? '✓ ' + label : label;
 		});
@@ -37,12 +49,12 @@
 		}
 		results.innerHTML = posts
 			.map(function (post) {
-				const date = new Date(post.date).toLocaleDateString('en-US', {
+				var date = new Date(post.date).toLocaleDateString('en-US', {
 					month: 'short',
 					day: 'numeric',
 					year: 'numeric',
 				});
-				const excerpt = post.excerpt && post.excerpt.rendered ? post.excerpt.rendered : '';
+				var excerpt = post.excerpt && post.excerpt.rendered ? post.excerpt.rendered : '';
 				return (
 					'<article class="eiche-archive-row"><div class="eiche-archive-text"><h3 class="eiche-post-title"><a href="' +
 					post.link +
@@ -60,51 +72,49 @@
 			.join('');
 	}
 
-	async function selectTag(pill) {
-		const slug = pill.getAttribute('data-tag');
+	function selectTag(pill) {
+		var slug = pill.getAttribute('data-tag');
 		setPressed(pill);
-		if (slug === 'all' || !results) {
-			window.location.reload();
+		if (slug === 'all' || !results || !categoryId) {
+			// "All" (or no category id): let the link do its job — the
+			// category archive itself, a full reload.
 			return;
 		}
-		try {
-			const tagRes = await fetch('/wp-json/wp/v2/tags?slug=' + encodeURIComponent(slug));
-			const tags = await tagRes.json();
-			if (!tags.length) {
-				throw new Error('tag not found');
-			}
-			const url = '/wp-json/wp/v2/posts?per_page=10&categories=' + encodeURIComponent(categoryId) + '&tags=' + tags[0].id;
-			const postRes = await fetch(url);
-			const posts = await postRes.json();
-			renderPosts(posts);
-		} catch (error) {
-			// Degrade to the plain tag-archive link.
-			window.location.href = '/tag/' + encodeURIComponent(slug) + '/';
-		}
+		fetch('/wp-json/wp/v2/tags?slug=' + encodeURIComponent(slug))
+			.then(function (res) {
+				return res.json();
+			})
+			.then(function (tags) {
+				if (!tags.length) {
+					throw new Error('tag not found');
+				}
+				return fetch(
+					'/wp-json/wp/v2/posts?per_page=10&categories=' +
+						encodeURIComponent(categoryId) +
+						'&tags=' +
+						tags[0].id
+				);
+			})
+			.then(function (res) {
+				return res.json();
+			})
+			.then(function (posts) {
+				renderPosts(posts);
+			})
+			.catch(function () {
+				// Degrade to the plain tag-archive link.
+				window.location.href = pill.getAttribute('href');
+			});
 	}
 
 	pills.forEach(function (pill) {
-		pill.addEventListener('click', function () {
+		pill.addEventListener('click', function (event) {
+			var slug = pill.getAttribute('data-tag');
+			if (slug === 'all' || !results || !categoryId) {
+				return; // Let the link navigate normally.
+			}
+			event.preventDefault();
 			selectTag(pill);
 		});
 	});
-
-	if (window.wp && window.wp.interactivity) {
-		const { store } = window.wp.interactivity;
-		store('eichefam/filter', {
-			state: {
-				get isAll() {
-					return true;
-				},
-				get isSelected() {
-					return false;
-				},
-			},
-			actions: {
-				selectTag: function (event) {
-					selectTag(event.target.closest('[data-tag]'));
-				},
-			},
-		});
-	}
 })();

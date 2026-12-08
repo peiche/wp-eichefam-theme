@@ -2,14 +2,17 @@
 /**
  * Eiche Fam — functions.php
  *
- * Minimal PHP for a modern block theme. Most presentation lives in
- * theme.json, templates/, parts/ and patterns/. This file provides:
+ * Minimal PHP for a modern block theme, built on the Block Theme
+ * Generator "Basic" base. Most presentation lives in theme.json,
+ * templates/, parts/ and patterns/. This file provides:
  *  - theme supports and enqueues (fonts, stylesheet, filter script)
  *  - reading time (~200 words per minute, no plugin)
  *  - masthead brand shortcode [eichefam_brand] (dynamic site name)
+ *  - site-name shortcode [eichefam_site_name]
  *  - breadcrumbs shortcode [eichefam_breadcrumbs]
  *  - dynamic top-five categories shortcode [eichefam_top_categories]
- *  - top-five tags filter shortcode [eichefam_top_tags]
+ *  - top-five tags filter shortcode [eichefam_top_tags] (category
+ *    archives only; plain vanilla JS, no Interactivity API)
  *
  * Taxonomy recategorisation (person categories Namine/Jessica -> tags,
  * main topics promoted to categories) is a SEPARATE migration, NOT
@@ -47,6 +50,13 @@ add_action( 'after_setup_theme', 'eichefam_setup' );
 /**
  * Enqueues: theme stylesheet, Google Fonts (Newsreader + Atkinson
  * Hyperlegible), and the category-archive filter script.
+ *
+ * The filter script is plain vanilla JavaScript with NO dependencies:
+ * it fetches from the WordPress REST API directly. An earlier version
+ * depended on 'wp-interactivity', which is not registered on the
+ * front end by default and produced a PHP notice ("enqueued with
+ * dependencies that are not registered: wp-interactivity") on every
+ * category archive. Do not re-add that dependency.
  */
 function eichefam_enqueue() {
 	wp_enqueue_style(
@@ -65,7 +75,7 @@ function eichefam_enqueue() {
 		wp_enqueue_script(
 			'wp-eichefam-theme-filter',
 			get_theme_file_uri( 'assets/js/category-filter.js' ),
-			array( 'wp-interactivity' ),
+			array(),
 			EICHEFAM_VERSION,
 			true
 		);
@@ -115,15 +125,49 @@ function eichefam_brand() {
 add_shortcode( 'eichefam_brand', 'eichefam_brand' );
 
 /**
+ * The site name from Settings > General, for places that need it as
+ * text (e.g. the footer credit line) without hard-coding it.
+ *
+ * Usage: [eichefam_site_name]
+ *
+ * @return string
+ */
+function eichefam_site_name() {
+	return esc_html( get_bloginfo( 'name' ) );
+}
+add_shortcode( 'eichefam_site_name', 'eichefam_site_name' );
+
+/**
+ * Footer credit line: "<Site name> · Proudly powered by WordPress
+ * and the Eiche Fam block theme. · Say hello: peiche@gmail.com".
+ * A shortcode (rather than a shortcode inside a Paragraph block,
+ * which WordPress does not reliably expand) so the site name stays
+ * dynamic. The email link sits in running text, so it keeps its
+ * underline at rest — see style.css.
+ *
+ * Usage: [eichefam_footer_credit]
+ *
+ * @return string
+ */
+function eichefam_footer_credit() {
+	return '<p><strong>' . esc_html( get_bloginfo( 'name' ) ) . '</strong> · ' . esc_html__( 'Proudly powered by WordPress and the Eiche Fam block theme.', 'wp-eichefam-theme' ) . ' · ' . esc_html__( 'Say hello:', 'wp-eichefam-theme' ) . ' <a href="mailto:peiche@gmail.com">peiche@gmail.com</a></p>';
+}
+add_shortcode( 'eichefam_footer_credit', 'eichefam_footer_credit' );
+
+/**
  * Breadcrumbs.
  *
  * - No breadcrumb on the home page.
  * - Tag archive:   Home / Tags / [tag]
  * - Category archive: Home / Categories / [category]
  * - Single post:  Home / [top category] / Post Title
+ * - Date archive: Home / March 2012 (month and year, that order)
+ * - Author archive: Home / [author name]
  * - Page:          Home / Page Title
  * The current page is plain text with aria-current="page", never a link.
- * Home and the category/tags segments are links.
+ * Home and the category/tags segments are links. The "Categories"
+ * segment links to the blog page when one is set (WordPress has no
+ * categories index of its own); the "Tags" segment links home.
  *
  * Usage: [eichefam_breadcrumbs]
  *
@@ -138,7 +182,8 @@ function eichefam_breadcrumbs() {
 	$crumbs[] = '<a href="' . esc_url( home_url( '/' ) ) . '">' . esc_html__( 'Home', 'wp-eichefam-theme' ) . '</a>';
 
 	if ( is_category() ) {
-		$crumbs[] = '<a href="' . esc_url( get_permalink( get_option( 'page_for_posts' ) ) ) . '">' . esc_html__( 'Categories', 'wp-eichefam-theme' ) . '</a>';
+		$blog_url = get_permalink( get_option( 'page_for_posts' ) );
+		$crumbs[] = '<a href="' . esc_url( $blog_url ? $blog_url : home_url( '/' ) ) . '">' . esc_html__( 'Categories', 'wp-eichefam-theme' ) . '</a>';
 		$crumbs[] = '<span aria-current="page">' . esc_html( single_cat_title( '', false ) ) . '</span>';
 	} elseif ( is_tag() ) {
 		$crumbs[] = '<a href="' . esc_url( home_url( '/' ) ) . '">' . esc_html__( 'Tags', 'wp-eichefam-theme' ) . '</a>';
@@ -152,6 +197,11 @@ function eichefam_breadcrumbs() {
 		$crumbs[] = '<span aria-current="page">' . esc_html( get_the_title() ) . '</span>';
 	} elseif ( is_page() ) {
 		$crumbs[] = '<span aria-current="page">' . esc_html( get_the_title() ) . '</span>';
+	} elseif ( is_date() ) {
+		/* Month and year, that order — "March 2012", not "2012 March". */
+		$crumbs[] = '<span aria-current="page">' . esc_html( get_the_date( 'F Y' ) ) . '</span>';
+	} elseif ( is_author() ) {
+		$crumbs[] = '<span aria-current="page">' . esc_html( get_the_author() ) . '</span>';
 	} elseif ( is_search() ) {
 		$crumbs[] = '<span aria-current="page">' . esc_html__( 'Search', 'wp-eichefam-theme' ) . '</span>';
 	} elseif ( is_404() ) {
@@ -217,16 +267,25 @@ add_shortcode( 'eichefam_top_categories', 'eichefam_top_categories' );
 
 /**
  * Top-five tags for the Category Archive live filter.
- * Buttons (not links) with aria-pressed; the filter script in
- * assets/js/category-filter.js updates the Query Loop in place via the
- * Interactivity API, and degrades to plain tag-archive links without JS.
- * Selected state is dark fill + checkmark, NOT an underline.
+ *
+ * Category archives ONLY — the Tag Archive has no live filter, so this
+ * returns nothing there (an earlier version showed the pills and their
+ * explanatory text on tag archives too, where they did nothing).
+ *
+ * The pills are real links to the tag archives, so without JavaScript
+ * they still work as plain navigation. With JavaScript,
+ * assets/js/category-filter.js intercepts the click and updates the
+ * Query Loop in place via the REST API. Selected state is dark fill +
+ * checkmark, NOT an underline.
  *
  * Usage: [eichefam_top_tags]
  *
  * @return string
  */
 function eichefam_top_tags() {
+	if ( ! is_category() ) {
+		return '';
+	}
 	$tags = get_tags(
 		array(
 			'orderby'    => 'count',
@@ -238,13 +297,16 @@ function eichefam_top_tags() {
 	if ( empty( $tags ) ) {
 		return '';
 	}
+	$queried = get_queried_object();
+	$cat_id  = ( $queried && isset( $queried->term_id ) ) ? (int) $queried->term_id : 0;
 
-	$out  = '<div class="eiche-filter" data-wp-interactive="eichefam/filter" data-wp-context=\'{ "tag": "all" }\'>';
-	$out .= '<button type="button" class="eiche-filter-pill" aria-pressed="true" data-tag="all" data-wp-on--click="actions.selectTag" data-wp-bind--aria-pressed="state.isAll">' . esc_html__( 'All', 'wp-eichefam-theme' ) . '</button>';
+	$out  = '<div class="eiche-filter" data-category-id="' . esc_attr( $cat_id ) . '">';
+	$out .= '<a href="' . esc_url( get_category_link( $cat_id ) ) . '" class="eiche-filter-pill" aria-pressed="true" data-tag="all">' . esc_html__( 'All', 'wp-eichefam-theme' ) . '</a>';
 	foreach ( $tags as $tag ) {
-		$out .= '<button type="button" class="eiche-filter-pill" aria-pressed="false" data-tag="' . esc_attr( $tag->slug ) . '" data-wp-on--click="actions.selectTag" data-wp-bind--aria-pressed="state.isSelected">' . esc_html( $tag->name ) . '</button>';
+		$out .= '<a href="' . esc_url( get_tag_link( $tag ) ) . '" class="eiche-filter-pill" aria-pressed="false" data-tag="' . esc_attr( $tag->slug ) . '">' . esc_html( $tag->name ) . '</a>';
 	}
 	$out .= '</div>';
+	$out .= '<p class="eiche-filter-note">' . esc_html__( 'These pills are the site’s top five Tags by post count. They update the list in place, without leaving the page.', 'wp-eichefam-theme' ) . '</p>';
 	return $out;
 }
 add_shortcode( 'eichefam_top_tags', 'eichefam_top_tags' );
