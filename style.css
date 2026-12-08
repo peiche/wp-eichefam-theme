@@ -78,23 +78,21 @@ body {
  * column. Width only — colours, type, underlines, and the dynamic
  * site name are untouched.
  *
- * ROOT CAUSE of the previous fix failing: the old rule put max-width
- * on the header part's root element, which is a FLEX-layout group
- * (is-layout-flex) rendered inside the wp:template-part wrapper.
- * WordPress's flex-layout styling keeps that element full-width, so
- * the max-width + auto margins never took effect — the brand sat at
- * x=0 and the nav ran off the right edge, even though the identical
- * rule worked on the footer (a constrained, i.e. plain block, group).
- * The fix constrains the TEMPLATE-PART WRAPPER instead: it is a
- * plain block element, not a flex container and not capped by the
- * root constrained layout (proved by the header being full-width at
- * all), so max-width + auto margins centre it reliably. The header
- * part itself is also restructured (parts/header.html) as a
- * constrained alignwide outer group — WordPress's own wideSize
- * mechanism — with the flex row inside it, so the constraint no
- * longer depends on a max-width on a flex element. The inner row
- * fills the container (width: 100%); the outer group's own padding
- * is removed here so the wrapper's 26px padding is not doubled. */
+ * ROOT CAUSE of the header rendering at 720px (the fix before this
+ * one): the header part was restructured as a constrained alignwide
+ * outer group with an alignwide flex row inside it. WordPress core
+ * layout CSS caps the children of a constrained layout at the
+ * contentSize (720px) unless they are alignfull — and the alignwide
+ * treatment does not lift that cap for the inner row here — so the
+ * row (which holds the brand and nav, i.e. the visible header)
+ * rendered 720px wide, centred inside the wider wrapper. The
+ * footer proves the working pattern: a constrained group with NO
+ * align attribute anywhere, sized by plain theme CSS
+ * (max-width: 1020px). This fix mirrors the footer exactly: no
+ * alignwide on the outer group or the row, the row sized by theme
+ * CSS (width: 100% + max-width: 1020px, and the constrained-group
+ * child cap lifted to 1020px, same as the footer rule below). The
+ * template-part wrapper rule is unchanged. */
 .wp-block-template-part.site-header {
 	max-width: 1020px;
 	margin-left: auto;
@@ -111,8 +109,18 @@ body {
 	box-sizing: border-box;
 }
 
+/* The header's constrained layout caps its children at the 720px
+ * contentSize — lift that cap to 1020px so the flex row spans the
+ * same container as the footer and the archive list. Same rule as
+ * the footer below; do not re-add alignwide here, it reintroduces
+ * the 720px cap (see comment above). */
+.eiche-site-header.is-layout-constrained > * {
+	max-width: 1020px;
+}
+
 .eiche-site-header-row {
 	width: 100%;
+	max-width: 1020px;
 }
 
 .eiche-footer {
