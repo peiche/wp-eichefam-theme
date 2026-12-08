@@ -53,7 +53,7 @@ body {
 	gap: 9px;
 	font-family: var(--wp--preset--font-family--newsreader);
 	font-weight: 800;
-	font-size: 1.28rem;
+	font-size: 1.5rem;
 	line-height: 1.1;
 	color: var(--wp--preset--color--ink);
 	text-decoration: none;
@@ -75,11 +75,46 @@ body {
 /* Site header and footer container: 1020px wide (mockup .mk-inner,
  * padding 0 26px), centred, so the brand/nav and the footer line up
  * with the 1020px archive content below — NOT the 720px reading
- * column. The header was a full-width flex group (brand at the far
- * left edge, nav at the far right edge); the footer was a constrained
- * group, so its content sat at 720px. Width only — colours, type,
- * underlines, and the dynamic site name are untouched. */
-.eiche-site-header,
+ * column. Width only — colours, type, underlines, and the dynamic
+ * site name are untouched.
+ *
+ * ROOT CAUSE of the previous fix failing: the old rule put max-width
+ * on the header part's root element, which is a FLEX-layout group
+ * (is-layout-flex) rendered inside the wp:template-part wrapper.
+ * WordPress's flex-layout styling keeps that element full-width, so
+ * the max-width + auto margins never took effect — the brand sat at
+ * x=0 and the nav ran off the right edge, even though the identical
+ * rule worked on the footer (a constrained, i.e. plain block, group).
+ * The fix constrains the TEMPLATE-PART WRAPPER instead: it is a
+ * plain block element, not a flex container and not capped by the
+ * root constrained layout (proved by the header being full-width at
+ * all), so max-width + auto margins centre it reliably. The header
+ * part itself is also restructured (parts/header.html) as a
+ * constrained alignwide outer group — WordPress's own wideSize
+ * mechanism — with the flex row inside it, so the constraint no
+ * longer depends on a max-width on a flex element. The inner row
+ * fills the container (width: 100%); the outer group's own padding
+ * is removed here so the wrapper's 26px padding is not doubled. */
+.wp-block-template-part.site-header {
+	max-width: 1020px;
+	margin-left: auto;
+	margin-right: auto;
+	padding-left: 26px;
+	padding-right: 26px;
+	box-sizing: border-box;
+}
+
+.eiche-site-header {
+	max-width: 1020px;
+	margin-left: auto;
+	margin-right: auto;
+	box-sizing: border-box;
+}
+
+.eiche-site-header-row {
+	width: 100%;
+}
+
 .eiche-footer {
 	max-width: 1020px;
 	margin-left: auto;
@@ -102,6 +137,7 @@ body {
 .site-header .wp-block-navigation a,
 .wp-block-template-part .wp-block-navigation a {
 	font-weight: 400;
+	font-size: var(--wp--preset--font-size--medium);
 	text-decoration: none;
 }
 
@@ -116,7 +152,7 @@ body {
 /* Breadcrumbs: links regular weight, underlined, full-strength ink.
  * The current page is plain text, never a link (see functions.php). */
 .eiche-breadcrumbs {
-	font-size: 0.95rem;
+	font-size: 1rem;
 }
 
 .eiche-breadcrumbs a {
@@ -208,7 +244,7 @@ body {
 	border-radius: 999px;
 	background: var(--wp--preset--color--paper);
 	color: var(--wp--preset--color--ink);
-	font-size: 0.9rem;
+	font-size: 1rem;
 	line-height: 1.4;
 	text-decoration: none;
 	cursor: pointer;
@@ -227,7 +263,7 @@ body {
 }
 
 .eiche-filter-note {
-	font-size: 0.9rem;
+	font-size: 1rem;
 	color: var(--wp--preset--color--muted);
 }
 
@@ -331,12 +367,12 @@ body {
 }
 
 .eiche-archive .eiche-archive-row .eiche-post-title {
-	font-size: 1.13rem;
+	font-size: 1.25rem;
 	margin: 0;
 }
 
 .eiche-archive .eiche-archive-row .wp-block-post-excerpt {
-	font-size: 0.89rem;
+	font-size: 1rem;
 	color: var(--wp--preset--color--muted);
 }
 
@@ -345,7 +381,7 @@ body {
 }
 
 .eiche-archive .eiche-archive-row .eiche-archive-date {
-	font-size: 0.82rem;
+	font-size: 0.875rem;
 	color: var(--wp--preset--color--muted);
 	white-space: nowrap;
 	margin: 0;
