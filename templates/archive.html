@@ -1,0 +1,54 @@
+<!-- wp:template-part {"slug":"header","tagName":"header","className":"site-header"} /-->
+
+<!-- wp:group {"tagName":"main","className":"eiche-archive","layout":{"type":"default"}} -->
+<main class="wp-block-group eiche-archive">
+<!-- wp:group {"className":"eiche-archive-head","layout":{"type":"constrained"}} -->
+<div class="wp-block-group eiche-archive-head">
+<!-- wp:shortcode -->
+[eichefam_breadcrumbs]
+<!-- /wp:shortcode -->
+
+<!-- wp:query-title {"type":"archive","showPrefix":false} /-->
+
+<!-- wp:term-description /-->
+
+<!-- wp:shortcode -->
+[eichefam_top_tags]
+<!-- /wp:shortcode -->
+</div>
+<!-- /wp:group -->
+
+<!-- wp:query {"queryId":3,"query":{"perPage":10,"pages":0,"offset":0,"postType":"post","order":"desc","orderBy":"date","author":"","search":"","exclude":[],"sticky":"","inherit":true},"layout":{"type":"constrained","contentSize":"1020px"}} -->
+<div class="wp-block-query" id="eichefam-filter-results">
+<!-- wp:post-template -->
+<!-- wp:group {"className":"eiche-archive-row","layout":{"type":"default"}} -->
+<div class="wp-block-group eiche-archive-row">
+<!-- wp:post-featured-image {"isLink":true,"className":"eiche-archive-thumb","aspectRatio":"118/74","width":"118px","height":"74px","scale":"cover"} /-->
+<!-- wp:group {"className":"eiche-archive-text","layout":{"type":"default"}} -->
+<div class="wp-block-group eiche-archive-text">
+<!-- wp:post-title {"isLink":true,"className":"eiche-post-title"} /-->
+<!-- wp:post-excerpt /-->
+</div>
+<!-- /wp:group -->
+<!-- wp:post-date {"className":"eiche-archive-date","format":"M j, Y"} /-->
+</div>
+<!-- /wp:group -->
+<!-- /wp:post-template -->
+
+<!-- wp:query-pagination {"paginationArrow":"arrow","showLabel":false,"layout":{"type":"flex","justifyContent":"space-between"}} -->
+<!-- wp:query-pagination-previous {"label":""} /-->
+<!-- wp:query-pagination-numbers /-->
+<!-- wp:query-pagination-next {"label":""} /-->
+<!-- /wp:query-pagination -->
+
+<!-- wp:query-no-results -->
+<!-- wp:paragraph -->
+<p>No posts found in this archive.</p>
+<!-- /wp:paragraph -->
+<!-- /wp:query-no-results -->
+</div>
+<!-- /wp:query -->
+</main>
+<!-- /wp:group -->
+
+<!-- wp:template-part {"slug":"footer","tagName":"footer","className":"site-footer"} /-->

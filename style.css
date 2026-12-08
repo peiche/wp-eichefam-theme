@@ -1,0 +1,448 @@
+/*
+Theme Name: Eiche Fam
+Theme URI: https://eichefam.net/
+Author: Paul Eiche
+Author URI: https://eichefam.net/
+Description: A modern WordPress block theme for eichefam.net — the Eiche family blog. Oak style variation by default, with Midnight and High Contrast variations. Built on the Block Theme Generator "Basic" base, from the approved mockups: timeline for Namine's Story, diamond photo collage on the homepage only, dynamic top-five categories, and accessible breadcrumbs, pagination, and focus styles.
+Version: 0.1.0
+Requires at least: 6.9
+Tested up to: 6.9
+Requires PHP: 8.0
+License: GNU General Public License v2 or later
+License URI: http://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: wp-eichefam-theme
+Tags: blog, accessibility-ready, custom-colors, custom-menu, featured-images, full-site-editing, translation-ready
+*/
+
+/*
+ * Eiche Fam — theme stylesheet.
+ * Most styling lives in theme.json and styles/*.json. This file carries
+ * only the rules that theme.json cannot express cleanly: masthead brand
+ * alignment, header/footer navigation, breadcrumb / footer link weight,
+ * link underlines, archive rows, filter pills, and the dual-ring focus
+ * indicator. Straight CSS, no preprocessor, no build step.
+ * All icons are square (24x24 masthead mark).
+ */
+
+/* Front-end only: smooth scrolling, honouring reduced motion. */
+html {
+	scroll-behavior: smooth;
+}
+
+@media screen and (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+}
+
+body {
+	-moz-osx-font-smoothing: grayscale;
+	-webkit-font-smoothing: antialiased;
+}
+
+/* Masthead brand: a flex container so the acorn icon and the site
+ * name are vertically centred on each other (line-height 1.1 so flex
+ * centring aligns on the glyphs, plus a -1px optical lift for the
+ * bottom-heavy Nucleo acorn). The site name is NOT underlined at
+ * rest — it is a navigation landmark link, not running text — and
+ * underlines on hover/focus only. */
+.wp-block-template-part .eiche-brand,
+.eiche-brand {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	font-family: var(--wp--preset--font-family--newsreader);
+	font-weight: 800;
+	font-size: 1.5rem;
+	line-height: 1.1;
+	color: var(--wp--preset--color--ink);
+	text-decoration: none;
+}
+
+.eiche-brand:hover,
+.eiche-brand:focus-visible {
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.eiche-brand svg {
+	flex: 0 0 auto;
+	width: 24px;
+	height: 24px;
+	transform: translateY(-1px);
+}
+
+/* Site header and footer container: 1020px wide (mockup .mk-inner,
+ * padding 0 26px), centred, so the brand/nav and the footer line up
+ * with the 1020px archive content below — NOT the 720px reading
+ * column. Width only — colours, type, underlines, and the dynamic
+ * site name are untouched.
+ *
+ * ROOT CAUSE of the header rendering at 720px (the fix before this
+ * one): the header part was restructured as a constrained alignwide
+ * outer group with an alignwide flex row inside it. WordPress core
+ * layout CSS caps the children of a constrained layout at the
+ * contentSize (720px) unless they are alignfull — and the alignwide
+ * treatment does not lift that cap for the inner row here — so the
+ * row (which holds the brand and nav, i.e. the visible header)
+ * rendered 720px wide, centred inside the wider wrapper. The
+ * footer proves the working pattern: a constrained group with NO
+ * align attribute anywhere, sized by plain theme CSS
+ * (max-width: 1020px). This fix mirrors the footer exactly: no
+ * alignwide on the outer group or the row, the row sized by theme
+ * CSS (width: 100% + max-width: 1020px, and the constrained-group
+ * child cap lifted to 1020px, same as the footer rule below). The
+ * template-part wrapper rule is unchanged. */
+.wp-block-template-part.site-header {
+	max-width: 1020px;
+	margin-left: auto;
+	margin-right: auto;
+	padding-left: 26px;
+	padding-right: 26px;
+	box-sizing: border-box;
+}
+
+.eiche-site-header {
+	max-width: 1020px;
+	margin-left: auto;
+	margin-right: auto;
+	box-sizing: border-box;
+}
+
+/* The header's constrained layout caps its children at the 720px
+ * contentSize — lift that cap to 1020px so the flex row spans the
+ * same container as the footer and the archive list. Same rule as
+ * the footer below; do not re-add alignwide here, it reintroduces
+ * the 720px cap (see comment above). */
+.eiche-site-header.is-layout-constrained > * {
+	max-width: 1020px;
+}
+
+.eiche-site-header-row {
+	width: 100%;
+	max-width: 1020px;
+}
+
+.eiche-footer {
+	max-width: 1020px;
+	margin-left: auto;
+	margin-right: auto;
+	padding-left: 26px;
+	padding-right: 26px;
+	box-sizing: border-box;
+}
+
+/* The footer's constrained layout caps its children at the 720px
+ * contentSize — lift that cap to 1020px so the footer content spans
+ * the same container as the header and the archive list. */
+.eiche-footer.is-layout-constrained > * {
+	max-width: 1020px;
+}
+
+/* Header navigation: links are not underlined at rest (navigation
+ * landmark, same reasoning as the footer nav below); they underline
+ * on hover/focus only. */
+.site-header .wp-block-navigation a,
+.wp-block-template-part .wp-block-navigation a {
+	font-weight: 400;
+	font-size: var(--wp--preset--font-size--medium);
+	text-decoration: none;
+}
+
+.site-header .wp-block-navigation a:hover,
+.site-header .wp-block-navigation a:focus-visible,
+.wp-block-template-part .wp-block-navigation a:hover,
+.wp-block-template-part .wp-block-navigation a:focus-visible {
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+/* Breadcrumbs: links regular weight, underlined, full-strength ink.
+ * The current page is plain text, never a link (see functions.php). */
+.eiche-breadcrumbs {
+	font-size: 1rem;
+}
+
+.eiche-breadcrumbs a {
+	font-weight: 400;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.eiche-breadcrumbs [aria-current="page"] {
+	font-weight: 400;
+	color: inherit;
+	opacity: 1;
+}
+
+/* Footer links: navigation links are NOT underlined at rest —
+ * links inside a navigation landmark are identifiable as links by
+ * their nav context, spacing, and hover/focus underline, so WCAG
+ * does not require a rest underline there. They underline on
+ * hover/focus only (focus ring still applies). The email link in the
+ * footer paragraph is running text, so it KEEPS its underline at
+ * rest — a link in a sentence needs a non-colour cue. */
+.eiche-footer .wp-block-navigation a {
+	font-weight: 400;
+	text-decoration: none;
+}
+
+.eiche-footer .wp-block-navigation a:hover,
+.eiche-footer .wp-block-navigation a:focus-visible {
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.eiche-footer p a {
+	font-weight: 400;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+/* Post-title links: underlined at rest, not colour-only. */
+.eiche-post-title a,
+.wp-block-post-title a,
+.wp-block-query .wp-block-post-title a {
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	text-decoration-thickness: 1px;
+}
+
+.eiche-post-title a:hover,
+.wp-block-post-title a:hover {
+	text-decoration-thickness: 2px;
+}
+
+/* Top-five categories list (homepage / About): plain stacked list,
+ * no bullets; the top category's count is small and muted. */
+.eiche-top-categories {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.eiche-top-categories li + li {
+	margin-block-start: 0.5rem;
+}
+
+.eiche-top-categories a {
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.eiche-top-categories small {
+	color: var(--wp--preset--color--muted);
+}
+
+/* Category filter pills (category archives only). Unstyled native
+ * buttons were a bug in the earlier scaffold — these are real pills:
+ * bordered, rounded, paper background; the selected pill is dark
+ * fill + checkmark (added by the script), NOT an underline. */
+.eiche-filter {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin-block: 1rem;
+}
+
+.eiche-filter-pill {
+	display: inline-block;
+	padding: 0.35rem 0.9rem;
+	border: 1px solid var(--wp--preset--color--oak);
+	border-radius: 999px;
+	background: var(--wp--preset--color--paper);
+	color: var(--wp--preset--color--ink);
+	font-size: 1rem;
+	line-height: 1.4;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.eiche-filter-pill:hover,
+.eiche-filter-pill:focus-visible {
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.eiche-filter-pill[aria-pressed="true"] {
+	background: var(--wp--preset--color--oak);
+	color: var(--wp--preset--color--white);
+	text-decoration: none;
+}
+
+.eiche-filter-note {
+	font-size: 1rem;
+	color: var(--wp--preset--color--muted);
+}
+
+/* Selected filter / current pagination page: NOT underlined.
+ * State is shown by dark fill + checkmark (filters) or dark fill +
+ * aria-current (pagination) — see functions.php / filter script. */
+.eiche-filter[aria-pressed="true"],
+.eiche-pager .current {
+	text-decoration: none;
+}
+
+/* Stacked post listings (Home "Recent posts", blog index, search):
+ * thumbnail on top, then title, date, excerpt. This is NOT the
+ * archive row layout — archive rows are scoped to .eiche-archive
+ * below and must not be confused with these. */
+.eiche-listing .wp-block-post-featured-image {
+	align-self: flex-start;
+}
+
+/* Archive container: 1020px wide (mockup .mk-inner, padding 0 26px),
+ * NOT the 720px reading column. The 720px contentSize in theme.json
+ * stays for single posts and other reading text. The archive pagehead
+ * (breadcrumbs, title, filter pills) stays at 720px, left-aligned;
+ * only the Query Loop list below it widens to 1020px. */
+.eiche-archive {
+	max-width: 1020px;
+	margin-left: auto;
+	margin-right: auto;
+	padding-left: 26px;
+	padding-right: 26px;
+	box-sizing: border-box;
+}
+
+.eiche-archive-head.is-layout-constrained > * {
+	margin-left: 0 !important;
+	margin-right: auto !important;
+}
+
+.eiche-archive .wp-block-query.is-layout-constrained > * {
+	max-width: 1020px;
+}
+
+/* Category/Tag archive rows (mockup .mk-row): a horizontal grid —
+ * 118px thumbnail left, title-over-excerpt centre, short date right.
+ * Rows stack vertically, separated by a bottom border. Scoped to
+ * .eiche-archive so Home "Recent posts" and other listings are
+ * untouched. */
+.eiche-archive .eiche-archive-row {
+	display: grid;
+	grid-template-columns: 118px 1fr auto;
+	gap: 18px;
+	align-items: start;
+	padding: 16px 0;
+	border-bottom: 1px solid rgb(70 88 75 / 0.25);
+}
+
+.eiche-archive .eiche-archive-row .eiche-archive-thumb {
+	width: 118px;
+	height: 74px;
+	margin: 0;
+	/* Explicit column: when a post has no featured image the block
+	 * renders nothing, and without this the text group and date would
+	 * shift left into the empty thumbnail column. Pinning each item
+	 * to its column keeps the row identical for image and no-image
+	 * posts — the thumbnail column simply stays empty. */
+	grid-column: 1;
+	grid-row: 1;
+}
+
+.eiche-archive .eiche-archive-row .eiche-archive-text {
+	grid-column: 2;
+	grid-row: 1;
+}
+
+.eiche-archive .eiche-archive-row .eiche-archive-date {
+	grid-column: 3;
+	grid-row: 1;
+}
+
+.eiche-archive .eiche-archive-row .eiche-archive-thumb a {
+	display: block;
+}
+
+.eiche-archive .eiche-archive-row .eiche-archive-thumb img {
+	width: 118px;
+	height: 74px;
+	object-fit: cover;
+	border-radius: 10px;
+}
+
+.eiche-archive .eiche-archive-text {
+	min-width: 0;
+}
+
+.eiche-archive .eiche-archive-text > * {
+	margin-block: 0;
+}
+
+.eiche-archive .eiche-archive-text > * + * {
+	margin-block-start: 0.25rem;
+}
+
+.eiche-archive .eiche-archive-row .eiche-post-title {
+	font-size: 1.25rem;
+	margin: 0;
+}
+
+.eiche-archive .eiche-archive-row .wp-block-post-excerpt {
+	font-size: 1rem;
+	color: var(--wp--preset--color--muted);
+}
+
+.eiche-archive .eiche-archive-row .wp-block-post-excerpt p {
+	margin: 0;
+}
+
+.eiche-archive .eiche-archive-row .eiche-archive-date {
+	font-size: 0.875rem;
+	color: var(--wp--preset--color--muted);
+	white-space: nowrap;
+	margin: 0;
+}
+
+.eiche-archive .wp-block-post-template > li + li {
+	margin-block-start: 0;
+}
+
+/* Dual-ring focus indicator: dark/bright ring + white separator,
+ * yellow on dark heroes. Must clear 3:1 on every background. */
+:focus-visible {
+	outline: 3px solid var(--wp--preset--color--oak, #1e4d38);
+	outline-offset: 2px;
+	box-shadow: 0 0 0 5px #ffffff, 0 0 0 8px var(--wp--preset--color--oak, #1e4d38);
+}
+
+.eiche-hero :focus-visible {
+	outline-color: #ffd500;
+	box-shadow: 0 0 0 5px #1e4d38, 0 0 0 8px #ffd500;
+}
+
+/* Single-post prev/next: stack full-width on mobile. */
+@media (max-width: 560px) {
+	.eiche-nextprev {
+		grid-template-columns: 1fr;
+	}
+
+	.eiche-nextprev a {
+		display: block;
+		width: 100%;
+	}
+
+	/* Archive rows on phones (mockup): 84px thumbnail, and the date
+	 * drops to its own line under the excerpt, in the text column. */
+	.eiche-archive .eiche-archive-row {
+		grid-template-columns: 84px 1fr;
+	}
+
+	.eiche-archive .eiche-archive-row .eiche-archive-thumb,
+	.eiche-archive .eiche-archive-row .eiche-archive-thumb img {
+		width: 84px;
+		height: 74px;
+	}
+
+	.eiche-archive .eiche-archive-row .eiche-archive-text {
+		grid-column: 2;
+		grid-row: 1;
+	}
+
+	.eiche-archive .eiche-archive-row .eiche-archive-date {
+		grid-column: 2;
+		grid-row: 2;
+		display: block;
+	}
+}
