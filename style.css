@@ -72,6 +72,30 @@ body {
 	transform: translateY(-1px);
 }
 
+/* Site header and footer container: 1020px wide (mockup .mk-inner,
+ * padding 0 26px), centred, so the brand/nav and the footer line up
+ * with the 1020px archive content below — NOT the 720px reading
+ * column. The header was a full-width flex group (brand at the far
+ * left edge, nav at the far right edge); the footer was a constrained
+ * group, so its content sat at 720px. Width only — colours, type,
+ * underlines, and the dynamic site name are untouched. */
+.eiche-site-header,
+.eiche-footer {
+	max-width: 1020px;
+	margin-left: auto;
+	margin-right: auto;
+	padding-left: 26px;
+	padding-right: 26px;
+	box-sizing: border-box;
+}
+
+/* The footer's constrained layout caps its children at the 720px
+ * contentSize — lift that cap to 1020px so the footer content spans
+ * the same container as the header and the archive list. */
+.eiche-footer.is-layout-constrained > * {
+	max-width: 1020px;
+}
+
 /* Header navigation: links are not underlined at rest (navigation
  * landmark, same reasoning as the footer nav below); they underline
  * on hover/focus only. */
